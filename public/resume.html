@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Resume Analyzer</title>
+    <link rel="stylesheet" href="resume.css">
+</head>
+
+<body>
+
+    <div class="overlay"></div>
+
+    <div class="resume-card">
+        <h1>AI Resume Analyzer</h1>
+
+        <!-- FORM START -->
+        <form id="resumeForm">
+
+            <div class="file-upload">
+                <input type="file" id="resumeInput" hidden>
+
+                <button type="button" onclick="document.getElementById('resumeInput').click()">
+                    📄 Choose Resume
+                </button>
+
+                <span id="fileName">No file chosen</span>
+            </div>
+
+            <button type="submit" id="analyzeBtn">
+                🚀 Analyze Resume
+            </button>
+
+        </form>
+        <!-- FORM END -->
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const resumeInput = document.getElementById("resumeInput");
+        const fileName = document.getElementById("fileName");
+        const form = document.getElementById("resumeForm");
+        const resultDiv = document.getElementById("result");
+
+        /* Show Selected File Name */
+        resumeInput.addEventListener("change", function () {
+            if (this.files.length > 0) {
+                fileName.textContent = this.files[0].name;
+            } else {
+                fileName.textContent = "No file chosen";
+            }
+        });
+
+        /* Handle Form Submit */
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            if (!resumeInput.files.length) {
+                alert("Please choose a resume first.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("resume", resumeInput.files[0]);
+
+            resultDiv.innerHTML = "⏳ Analyzing resume...";
+
+            try {
+                const response = await fetch("/analyze-resume", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                resultDiv.innerHTML = `
+            <div class="score">Overall Score: ${data.overall_score}/100</div>
+
+            <h3>Strengths:</h3>
+            <ul>${data.strengths.map(s => `<li>${s}</li>`).join("")}</ul>
+
+            <h3>Weaknesses:</h3>
+            <ul>${data.weaknesses.map(w => `<li>${w}</li>`).join("")}</ul>
+
+            <h3>Missing Keywords:</h3>
+            <ul>${data.missing_keywords.map(k => `<li>${k}</li>`).join("")}</ul>
+
+            <h3>Improvement Suggestions:</h3>
+            <ul>${data.improvement_suggestions.map(i => `<li>${i}</li>`).join("")}</ul>
+        `;
+
+            } catch (error) {
+                console.error(error);
+                resultDiv.innerHTML = "❌ Something went wrong while analyzing.";
+            }
+        });
+    </script>
+
+</body>
+
+</html>

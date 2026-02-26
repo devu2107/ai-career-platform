@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>AI Mock Interview</title>
+    <link rel="stylesheet" href="interview.css">
+
+</head>
+
+<body>
+
+    <!-- Timer -->
+    <div id="timerBox" class="timer-box">30s</div>
+
+    <!-- Glass Performance Box -->
+    <div class="performance-box">
+        <div class="circle">
+            <div class="inner" id="accuracyValue">0%</div>
+            <p>Accuracy</p>
+        </div>
+        <div class="circle">
+            <div class="inner" id="speedValue">0s</div>
+            <p>Speed</p>
+        </div>
+    </div>
+
+    <div class="interview-card">
+        <h1>AI Mock Interview</h1>
+
+        <div class="question-box">
+            <p id="questionText">
+                Click below to start your interview.
+            </p>
+        </div>
+
+        <button id="generateBtn">🚀 Start Interview</button>
+
+        <textarea id="answerInput" placeholder="Type your answer here..."></textarea>
+        <button id="submitAnswer">Submit Answer</button>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+
+        const questionText = document.getElementById("questionText");
+        const generateBtn = document.getElementById("generateBtn");
+        const submitBtn = document.getElementById("submitAnswer");
+        const resultDiv = document.getElementById("result");
+        const answerInput = document.getElementById("answerInput");
+        const timerBox = document.getElementById("timerBox");
+
+        let currentRound = 1;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval;
+        let timeLeft = 30;
+        let round1Questions = [];
+
+        let totalAnswered = 0;
+        let totalTimeSpent = 0;
+        let questionStartTime = 0;
+
+        answerInput.style.display = "none";
+        submitBtn.style.display = "none";
+
+        /* START INTERVIEW */
+
+        generateBtn.addEventListener("click", async () => {
+
+            generateBtn.style.display = "none";
+
+            currentRound = 1;
+            currentQuestionIndex = 0;
+            score = 0;
+
+            resultDiv.innerHTML = "Generating AI Questions...";
+            await generateRound1Questions();
+            loadRound1Question();
+        });
+
+        /* ROUND 1 */
+
+        async function generateRound1Questions() {
+            const response = await fetch("/generate-round1", { method: "POST" });
+            const data = await response.json();
+            round1Questions = data.questions;
+        }
+
+        function loadRound1Question() {
+
+            if (currentQuestionIndex >= round1Questions.length) {
+                showRound1Completion();
+                return;
+            }
+
+            const question = round1Questions[currentQuestionIndex];
+
+            questionText.innerHTML = `
+        <h3>Question ${currentQuestionIndex + 1}</h3>
+        <p>${question.q}</p>
+    `;
+
+            resultDiv.innerHTML = question.options
+                .map((opt, i) =>
+                    `<button onclick="selectOption(${i})">${opt}</button><br>`
+                )
+                .join("");
+
+            questionStartTime = Date.now();
+            startTimer(30);
+        }
+
+        function selectOption(selectedIndex) {
+
+            clearInterval(timerInterval);
+
+            const correctIndex = round1Questions[currentQuestionIndex].correct;
+
+            totalAnswered++;
+            totalTimeSpent += (Date.now() - questionStartTime) / 1000;
+
+            if (selectedIndex === correctIndex) {
+                score += 1;
+            }
+
+            updateAnalytics();
+
+            currentQuestionIndex++;
+            loadRound1Question();
+        }
+
+        /* ROUND 1 COMPLETE */
+
+        function showRound1Completion() {
+            questionText.innerHTML = `
+        <h3>Round 1 Completed ✅</h3>
+        <label>
+            <input type="checkbox" id="continueCheck">
+            I am ready for Coding Round
+        </label>
+        <br><br>
+        <button onclick="startRound2IfChecked()">Continue</button>
+    `;
+            resultDiv.innerHTML = "";
+        }
+
+        function startRound2IfChecked() {
+            const check = document.getElementById("continueCheck");
+            if (check.checked) {
+                startRound2();
+            } else {
+                alert("Please confirm before continuing.");
+            }
+        }
+
+        /* ROUND 2 */
+
+        async function startRound2() {
+            currentRound = 2;
+            currentQuestionIndex = 0;
+            loadRound2Question();
+        }
+
+        async function loadRound2Question() {
+
+            if (currentQuestionIndex >= 5) {
+                endInterview();
+                return;
+            }
+
+            resultDiv.innerHTML = "Generating Coding Question...";
+
+            const res = await fetch("/generate-coding-question", { method: "POST" });
+            const data = await res.json();
+
+            questionText.innerHTML = `
+        <h3>Coding Question ${currentQuestionIndex + 1}</h3>
+        ${data.question}
+    `;
+
+            answerInput.style.display = "block";
+            submitBtn.style.display = "block";
+            answerInput.value = "";
+            resultDiv.innerHTML = "";
+
+            questionStartTime = Date.now();
+            startTimer(120);
+        }
+
+        submitBtn.addEventListener("click", async () => {
+
+            if (currentRound !== 2) return;
+
+            clearInterval(timerInterval);
+
+            totalAnswered++;
+            totalTimeSpent += (Date.now() - questionStartTime) / 1000;
+
+            resultDiv.innerHTML = "Evaluating...";
+
+            const response = await fetch("/evaluate-answer", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    question: questionText.textContent,
+                    answer: answerInput.value
+                })
+            });
+
+            const data = await response.json();
+
+            const avgScore =
+                (data.technical_score +
+                    data.code_quality_score +
+                    data.optimization_score) / 3;
+
+            score += avgScore / 20;
+
+            updateAnalytics();
+
+            resultDiv.innerHTML = `
+        <h3>Evaluation</h3>
+        <p>Technical: ${data.technical_score}%</p>
+        <p>Code Quality: ${data.code_quality_score}%</p>
+        <p>Optimization: ${data.optimization_score}%</p>
+    `;
+
+            currentQuestionIndex++;
+            setTimeout(loadRound2Question, 4000);
+        });
+
+        /* TIMER */
+
+        function startTimer(seconds) {
+            clearInterval(timerInterval);
+            timeLeft = seconds;
+            timerBox.innerText = timeLeft + "s";
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerBox.innerText = timeLeft + "s";
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+
+                    if (currentRound === 1) {
+                        currentQuestionIndex++;
+                        loadRound1Question();
+                    } else {
+                        submitBtn.click();
+                    }
+                }
+            }, 1000);
+        }
+
+        /* ANALYTICS */
+
+        function updateAnalytics() {
+
+            const accuracy = ((score / totalAnswered) * 100 || 0).toFixed(1);
+            const avgTime = (totalTimeSpent / totalAnswered || 0).toFixed(1);
+
+            document.getElementById("accuracyValue").innerText = accuracy + "%";
+            document.getElementById("speedValue").innerText = avgTime + "s";
+        }
+
+        function endInterview() {
+            questionText.innerHTML = "Interview Completed 🎉";
+            answerInput.style.display = "none";
+            submitBtn.style.display = "none";
+            resultDiv.innerHTML = `<h2>Your Final Score: ${score.toFixed(2)}</h2>`;
+        }
+
+    </script>
+
+</body>
+
+</html>

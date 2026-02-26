@@ -1,0 +1,205 @@
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+
+    background: url("https://images.unsplash.com/photo-1498050108023-c5249f4df085") no-repeat center center/cover;
+}
+
+/* Overlay */
+.overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(13, 51, 128, 0.7), rgba(60, 58, 116, 0.7));
+    z-index: 1;
+}
+
+/* INTERVIEW CARD */
+.interview-card {
+    width: 60%;
+    margin: 80px auto;
+    padding: 40px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+}
+
+/* Heading */
+.interview-card h1 {
+    color: rgb(19, 7, 7);
+    margin-bottom: 30px;
+}
+
+/* Question Box */
+.question-box {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    color: rgb(62, 23, 23);
+    font-size: 16px;
+}
+
+/* Textarea */
+textarea {
+    width: 100%;
+    height: 120px;
+    padding: 15px;
+    border-radius: 15px;
+    border: none;
+    margin-bottom: 25px;
+    font-size: 14px;
+    resize: none;
+    outline: none;
+}
+
+/* Buttons */
+button {
+    padding: 14px 30px;
+    border-radius: 15px;
+    border: none;
+    background: linear-gradient(90deg, #00f2fe, #4facfe);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+    margin: 10px 5px;
+}
+
+button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 30px rgba(0, 242, 254, 0.5);
+}
+
+/* Result Section */
+.result {
+    margin-top: 30px;
+    text-align: left;
+    color: rgb(94, 63, 63);
+}
+
+/* Card Grid */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.info-card {
+    background: rgba(223, 182, 182, 0.12);
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 14px;
+    color: white;
+}
+
+/* Score Blocks */
+.score-block {
+    margin-bottom: 20px;
+}
+
+.progress {
+    width: 100%;
+    height: 12px;
+    background: rgba(224, 142, 142, 0.876);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #86abab, #829db8);
+    transition: width 1.5s ease;
+}
+
+
+
+/* TIMER BOX */
+.timer-box {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    color: #cbd6d7;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    z-index: 999;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+
+.round1-complete {
+    margin-top: 20px;
+    padding: 20px;
+    background: rgba(213, 147, 147, 0.739);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    color: white;
+}
+
+/* PERFORMANCE GLASS BOX */
+.performance-box {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    gap: 20px;
+    z-index: 999;
+}
+
+.circle {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: rgba(107, 56, 56, 0.08);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    transition: 0.3s ease;
+}
+
+.circle:hover {
+    transform: scale(1.08);
+}
+
+.inner {
+    font-size: 22px;
+    font-weight: 700;
+    color: #07090926;
+}
+
+.circle p {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: #d07777;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

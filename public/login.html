@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Login - AI Career Platform</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+
+    <div class="overlay"></div>
+
+    <div class="login-card">
+        <h1>AI Career Platform</h1>
+
+        <p>Create account or login to continue</p>
+
+        <input type="email" id="email" placeholder="Enter Email">
+        <input type="password" id="password" placeholder="Create / Enter Password">
+
+        <button onclick="handleAuth()">Continue</button>
+
+        <p style="margin-top:15px; cursor:pointer; color:#007bff;" onclick="showForgotPassword()">
+            Forgot Password?
+        </p>
+    </div>
+
+    <script>
+
+        function handleAuth() {
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value.trim();
+
+            if (!email || !password) {
+                alert("Please enter email and password");
+                return;
+            }
+
+            const emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+
+            if (!email.match(emailPattern)) {
+                alert("Please enter valid email address");
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+            const existingUser = users.find(user => user.email === email);
+
+            if (existingUser) {
+
+                // LOGIN
+                if (existingUser.password === password) {
+
+                    localStorage.setItem("isLoggedIn", "true");
+                    localStorage.setItem("currentUser", email);
+
+                    window.location.href = "dashboard.html";
+
+                } else {
+                    alert("Wrong password");
+                }
+
+            } else {
+
+                // SIGNUP
+                users.push({ email, password });
+
+                localStorage.setItem("users", JSON.stringify(users));
+                localStorage.setItem("isLoggedIn", "true");
+                localStorage.setItem("currentUser", email);
+
+                alert("Account created successfully!");
+                window.location.href = "dashboard.html";
+            }
+        }
+
+        /* ===============================
+           FORGOT PASSWORD SYSTEM
+        ================================ */
+
+        function showForgotPassword() {
+
+            const email = prompt("Enter your registered email:");
+
+            if (!email) return;
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+            const userIndex = users.findIndex(user => user.email === email);
+
+            if (userIndex === -1) {
+                alert("Email not found!");
+                return;
+            }
+
+            const newPassword = prompt("Enter your new password:");
+
+            if (!newPassword) {
+                alert("Password cannot be empty");
+                return;
+            }
+
+            users[userIndex].password = newPassword;
+
+            localStorage.setItem("users", JSON.stringify(users));
+
+            alert("Password reset successful! You can now login.");
+        }
+
+    </script>
+
+</body>
+
+</html>
